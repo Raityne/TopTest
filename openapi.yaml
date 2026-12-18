@@ -1,0 +1,444 @@
+openapi: 3.0.3
+info:
+  title: TopTest API
+  version: 1.0.0
+  description: После входа передайте token через Authorize без префикса Bearer.
+servers:
+- url: http://localhost:8000
+paths:
+  /api/registration:
+    post:
+      tags:
+      - Аккаунт
+      summary: Регистрация
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Ошибка проверки полей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Validation'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Registration'
+  /api/login:
+    post:
+      tags:
+      - Аккаунт
+      summary: Вход и получение токена
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Ошибка проверки полей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Проверьте логин и пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /api/createPost:
+    post:
+      tags:
+      - Блог
+      summary: Создать пост
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Created'
+        '400':
+          description: Невозможно создать пост, заполните поля
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Токен отсутствует, недействителен или недостаточно прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - Token: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+  /api/posts:
+    get:
+      tags:
+      - Блог
+      summary: Лента от новых постов к старым
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feed'
+        '403':
+          description: Токен отсутствует, недействителен или недостаточно прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - Token: []
+  /api/posts/{post_id}:
+    parameters:
+    - name: post_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    get:
+      tags:
+      - Блог
+      summary: Открыть пост
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '403':
+          description: Токен отсутствует, недействителен или недостаточно прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Такого поста не существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - Token: []
+    put:
+      tags:
+      - Блог
+      summary: Обновить свой пост
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          description: Ошибка проверки полей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Токен отсутствует, недействителен или недостаточно прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Такого поста не существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - Token: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+    delete:
+      tags:
+      - Блог
+      summary: Удалить свой пост
+      responses:
+        '204':
+          description: Успешно
+        '403':
+          description: Токен отсутствует, недействителен или недостаточно прав
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Такого поста не существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - Token: []
+components:
+  securitySchemes:
+    Token:
+      type: apiKey
+      in: header
+      name: X-Auth-Token
+  schemas:
+    Registration:
+      type: object
+      required:
+      - firstName
+      - lastName
+      - username
+      - phone
+      - birthDay
+      - password
+      properties:
+        firstName:
+          type: string
+          minLength: 3
+          maxLength: 20
+        lastName:
+          type: string
+          minLength: 3
+          maxLength: 20
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          pattern: ^[A-Za-z0-9]+$
+          description: Уникальный логин
+        phone:
+          type: string
+          pattern: ^\+[0-9]{11}$
+          example: '+79991234567'
+          description: Уникальный номер
+        birthDay:
+          type: string
+          format: date
+          description: Возраст от 18 до 100 лет
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 12
+          pattern: ^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9\s]).{8,12}$
+        image:
+          type: string
+          format: binary
+          description: Аватар
+    Account:
+      type: object
+      required:
+      - item
+      properties:
+        item:
+          type: object
+          required:
+          - id
+          - username
+          - status
+          properties:
+            id:
+              type: integer
+              minimum: 1
+            username:
+              type: string
+              minLength: 3
+              maxLength: 20
+              pattern: ^[A-Za-z0-9]+$
+              description: Уникальный логин
+            status:
+              type: string
+              enum:
+              - active
+              - inactive
+    Login:
+      type: object
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          pattern: ^[A-Za-z0-9]+$
+          description: Уникальный логин
+        password:
+          type: string
+          format: password
+          minLength: 1
+    Session:
+      type: object
+      required:
+      - id
+      - username
+      - token
+      - roles
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          pattern: ^[A-Za-z0-9]+$
+          description: Уникальный логин
+        token:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            example: R_USER
+    PostInput:
+      type: object
+      required:
+      - title
+      - description
+      - content
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 40
+        description:
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        image:
+          type: string
+          format: binary
+          description: PNG, JPG или JPEG до 2 МБ
+    Post:
+      type: object
+      required:
+      - id
+      - title
+      - description
+      - content
+      - authorId
+      - mainImage
+      - createdAt
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 40
+        description:
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        authorId:
+          type: integer
+          minimum: 1
+        mainImage:
+          type: object
+          required:
+          - id
+          - cdnUrl
+          properties:
+            id:
+              type: integer
+              minimum: 1
+            cdnUrl:
+              type: string
+              format: uri
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    Created:
+      type: object
+      required:
+      - item
+      properties:
+        item:
+          $ref: '#/components/schemas/Post'
+    Feed:
+      type: array
+      items:
+        $ref: '#/components/schemas/Post'
+    Error:
+      type: object
+      required:
+      - error
+      - code
+      - message
+      properties:
+        error:
+          type: string
+        code:
+          type: integer
+          minimum: 1
+        message:
+          type: string
+    Validation:
+      type: object
+      required:
+      - error
+      - code
+      - message
+      properties:
+        error:
+          type: string
+          example: validation unsuccessful
+        code:
+          type: integer
+          example: 400
+        message:
+          type: array
+          items:
+            type: object
+            required:
+            - message
+            - path
+            - code
+            properties:
+              message:
+                type: string
+              path:
+                type: string
+                example: username
+              code:
+                type: string
+                description: 1 — пропущено поле, 2 — занят логин, 3 — пустая форма

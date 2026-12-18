@@ -1,0 +1,40 @@
+Table users {
+  id integer [pk, increment]
+  username varchar(20) [unique, not null]
+  first_name varchar(20) [not null]
+  last_name varchar(20) [not null]
+  phone varchar(12) [unique, not null]
+  birth_day date [not null]
+  password_hash text [not null]
+  status varchar(10) [not null, default: 'active']
+  avatar_id integer [ref: >? images.id]
+}
+
+Table images {
+  id integer [pk, increment]
+  cdn_url text [not null]
+}
+
+Table posts {
+  id integer [pk, increment]
+  author_id integer [not null, ref: > users.id]
+  title varchar(40) [not null]
+  description varchar(100) [not null]
+  content varchar(1000) [not null]
+  main_image_id integer [ref: >? images.id]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table sessions {
+  token_hash text [pk]
+  user_id integer [not null, ref: > users.id]
+  expires_at timestamptz [not null]
+}
+
+Table user_roles {
+  user_id integer [not null, ref: > users.id]
+  role varchar(32) [not null, default: 'R_USER']
+  indexes {
+    (user_id, role) [pk]
+  }
+}

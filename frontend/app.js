@@ -18,10 +18,16 @@ async function request(path, method='GET', body){
   if(r.status===204)return
   const data=await r.json().catch(()=>({}))
   if(r.ok)return data
+  if(r.status===403&&me&&data.error==='Необходимо авторизоваться'){logout();throw Error('Войдите снова.')}
   if(r.status===401){
-    if(login)throw Error('Неверный логин или пароль.')
+    if(login)throw Error('Проверьте логин и пароль')
     logout()
     return Promise.reject(Error('Войдите снова.'))
+  }
+  if(Array.isArray(data.message)&&data.message.length){
+    const issue=data.message[0]
+    const message=String(issue.code)==='2'? (issue.path==='phone'?'Телефон уже зарегистрирован':'Имя пользователя уже занято'):issue.message
+    throw Object.assign(Error(message),{field:issue.path})
   }
   if(Array.isArray(data.message))throw Error(data.message.map(x=>(titles[x.path]||x.path)+' — '+x.message).join('. '))
   throw Error(data.message || (r.status===404?'Публикация не найдена.':'Сервер недоступен. Проверьте backend в Docker.'))
@@ -31,20 +37,63 @@ function field(name,type='text',attrs='',value=''){
 }
 const photo=label=>`<label>${label} · необязательно<input name="image" type="file" accept="image/jpeg,image/png"></label><small>JPG или PNG до 2 МБ, до 12 мегапикселей</small>`
 const errorBox='<div class="error" role="alert"></div>'
+function fieldError(form,key,text){
+  const input=form.elements.namedItem(key)
+  if(!input)return false
+  const hint=document.createElement('div')
+  hint.className='error field-error'
+  hint.id='error-'+key
+  hint.textContent=text
+  input.setAttribute('aria-invalid','true')
+  input.setAttribute('aria-describedby',hint.id)
+  input.after(hint)
+  return true
+}
+function validateFields(form,data){
+  const reg=data.has('birthDay')
+  let first
+  for(const input of form.querySelectorAll('[required]')){
+    const key=input.name
+    const v=key==='password'?input.value:input.value.trim()
+    let message=''
+    if(!v)message=reg?'Это значение не должно быть пустым':'Поле не может быть пустым'
+    else if(['firstName','lastName','username'].includes(key)&&(v.length<3||v.length>20))
+      message=reg?'Значение не должно быть менее 3 и более 20 символов':'Неправильный логин. Может быть не менее 3 и не более 20 символов'
+    else if(key==='username'&&!/^[A-Za-z0-9]+$/.test(v))message='Неправильный логин. Может состоять только из латинских букв и цифр, без спецсимволов'
+    else if(key==='phone'&&!/^[+]\d{11}$/.test(v))message='Укажите верный номер телефона'
+    else if(key==='birthDay'){
+      const today=new Date()
+      const [y,m,d]=v.split('-').map(Number)
+      const age=today.getFullYear()-y-Number((today.getMonth()+1)*100+today.getDate()<m*100+d)
+      if(!Number.isFinite(age)||age<18||age>100)message='Укажите верную дату рождения'
+    }else if(reg&&key==='password'&&!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9\s]).{8,12}$/.test(v))
+      message='Пароль от 8 до 12 символов, обязательно буква латиницы, цифра, спецсимвол, буквы в разном регистре'
+    if(message){fieldError(form,key,message);first??=input}
+  }
+  first?.focus()
+  return !first
+}
 function bind(action){
   const form=root.querySelector('form')
+  form.noValidate=true
   form.onsubmit=async e=>{
     e.preventDefault()
     const btn=form.querySelector('button'), msg=form.querySelector('.error')
     if(btn.disabled)return
     btn.disabled=true
     msg.textContent=''
+    form.querySelectorAll('.field-error').forEach(el=>el.remove())
+    form.querySelectorAll('[aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})
     try{
       const data=new FormData(form), file=data.get('image')
+      if(!validateFields(form,data))return
       if(!file?.name)data.delete('image')
       else if(file.size>2097152||!['image/png','image/jpeg'].includes(file.type))throw Error('Выберите JPG или PNG до 2 МБ.')
       await action(data)
-    }catch(err){msg.textContent=err.message}
+     }catch(err){
+      if(err.field&&fieldError(form,err.field,err.message))form.elements.namedItem(err.field).focus()
+      else msg.textContent=err.message
+    }
     finally{btn.disabled=false}
   }
 }
@@ -63,7 +112,7 @@ function auth(reg){
   <p class="center">${reg?'Уже есть аккаунт? <a href="#login">Войти</a>':'Нет аккаунта? <a href="#register">Зарегистрироваться</a>'}</p></section></div>`
   bind(async data=>{
     const credentials=JSON.stringify({username:data.get('username').trim(),password:data.get('password')})
-    if(reg)await request('registration','POST',data)
+    if(reg){await request('registration','POST',data);location.hash='login';return}
     if(!root.querySelector('.auth'))return
     const account=await request('login','POST',credentials)
     if(!root.querySelector('.auth'))return

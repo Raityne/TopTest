@@ -13,6 +13,7 @@ Table users {
 Table images {
   id integer [pk, increment]
   cdn_url text [not null]
+  content bytea [not null]
 }
 
 Table posts {

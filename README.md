@@ -7,7 +7,7 @@
 TopTest — веб-приложение для создания, публикации
 и просмотра пользовательских постов.
 
-## Планируемый функционал
+## Функционал
 
 - Регистрация пользователей
 - Авторизация пользователей
@@ -17,7 +17,7 @@ TopTest — веб-приложение для создания, публика�
 - Просмотр ленты публикаций
 - Валидация данных
 
-## Планируемые технологии
+## Технологии
 
 - Backend — Python, FastAPI
 - Frontend — HTML, CSS, JavaScript
@@ -37,8 +37,25 @@ TopTest — веб-приложение для создания, публика�
 
 ## Статус проекта
 
-В разработке.
+Реализованы сервер, интерфейс и база данных. Продолжается тестирование.
 
 ## Backend
 
 [API and PostgreSQL setup](backend/README.md) | [Swagger](docs/openapi.yaml) | [Tests](backend/tests.txt) | [PlantUML](docs/sequence)
+
+## Запуск приложения в Windows
+
+1. Откройте Docker Desktop. В PowerShell из корня проекта выполните
+
+~~~powershell
+cd backend
+$env:DB_PASSWORD = Read-Host "Пароль локальной базы TopTest"
+docker compose up -d --build
+docker compose ps
+~~~
+
+2. При повторном запуске используйте прежний пароль базы. Проверьте [Swagger UI](http://localhost:8000/docs).
+3. Запустите [frontend/start.cmd](frontend/start.cmd) и оставьте окно открытым. Откройте [TopTest](http://localhost:8080).
+4. Зарегистрируйтесь, войдите и создайте публикацию. Откроется страница нового поста.
+
+[Интерфейс](frontend/README.md) · [ER-диаграмма](docs/ER-diagram.png) · [DBML](docs/TopTest.dbml) · [Схема PostgreSQL](backend/schema.sql)

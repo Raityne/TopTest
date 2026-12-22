@@ -1,0 +1,21 @@
+@startuml
+title TopTest — Вход
+actor "Пользователь" as U
+boundary "Интерфейс" as UI
+control "FastAPI" as API
+database "PostgreSQL" as DB
+U -> UI : Вход
+UI -> API : POST /api/login
+API -> DB : Найти пользователя по логину
+DB --> API : Данные аккаунта
+API -> API : Проверить пароль
+alt Ошибка
+API --> UI : 401 — неверные данные
+UI --> U : Показать ошибку
+else Успех
+API -> DB : Сохранить хеш токена и получить роли
+DB --> API : Результат
+API --> UI : 200 — token и роли
+UI --> U : Открыть ленту
+end
+@enduml

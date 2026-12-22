@@ -1,0 +1,20 @@
+test_access (test_api.ApiTests.test_access) ... ok
+test_duplicates (test_api.ApiTests.test_duplicates) ... ok
+test_flow (test_api.ApiTests.test_flow) ... ok
+test_post_limits (test_api.ApiTests.test_post_limits) ... ok
+test_swagger (test_api.ApiTests.test_swagger) ... ok
+test_validation (test_api.ApiTests.test_validation) ... ok
+test_birthday (test_validation.RegistrationTests.test_birthday) ... ok
+test_names (test_validation.RegistrationTests.test_names) ... ok
+test_password (test_validation.RegistrationTests.test_password) ... ok
+test_phone (test_validation.RegistrationTests.test_phone) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.919s
+
+OK
+Name      Stmts   Miss  Cover   Missing
+---------------------------------------
+main.py     175      6    97%   49, 57, 118, 124, 140, 278
+---------------------------------------
+TOTAL       175      6    97%

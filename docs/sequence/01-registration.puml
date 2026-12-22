@@ -1,0 +1,21 @@
+@startuml
+title TopTest — Регистрация
+actor "Пользователь" as U
+boundary "Интерфейс" as UI
+control "FastAPI" as API
+database "PostgreSQL" as DB
+U -> UI : Регистрация
+UI -> API : POST /api/registration
+API -> API : Проверить поля
+API -> DB : Проверить уникальность логина и телефона
+DB --> API : Результат проверки
+alt Ошибка
+API --> UI : 400 — ошибка полей или дубликат
+UI --> U : Показать ошибку
+else Успех
+API -> DB : Создать пользователя и назначить роль
+DB --> API : Результат
+API --> UI : 200 — item с id и логином
+UI --> U : Открыть вход
+end
+@enduml

@@ -38,3 +38,7 @@ TopTest — веб-приложение для создания, публика�
 ## Статус проекта
 
 В разработке.
+
+## Backend
+
+[API and PostgreSQL setup](backend/README.md) | [Swagger](docs/openapi.yaml) | [Tests](backend/tests.txt) | [PlantUML](docs/sequence)

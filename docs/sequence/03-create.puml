@@ -1,0 +1,25 @@
+@startuml
+title TopTest — Создание публикации
+actor "Пользователь" as U
+boundary "Интерфейс" as UI
+control "FastAPI" as API
+database "PostgreSQL" as DB
+U -> UI : Создание публикации
+UI -> API : POST /api/createPost + X-Auth-Token
+API -> DB : Проверить сессию
+DB --> API : Результат проверки
+break Нет действующей сессии
+API --> UI : 403
+UI --> U : Предложить вход
+end
+API -> API : Проверить поля и изображение
+alt Ошибка
+API --> UI : 400 — неверные данные
+UI --> U : Показать ошибку
+else Успех
+API -> DB : Сохранить пост от имени владельца сессии
+DB --> API : Результат
+API --> UI : 200 — item с id поста
+UI --> U : Открыть страницу созданного поста
+end
+@enduml

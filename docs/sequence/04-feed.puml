@@ -1,0 +1,19 @@
+@startuml
+title TopTest — Лента
+actor "Пользователь" as U
+boundary "Интерфейс" as UI
+control "FastAPI" as API
+database "PostgreSQL" as DB
+U -> UI : Лента
+UI -> API : GET /api/posts + X-Auth-Token
+API -> DB : Проверить сессию
+DB --> API : Результат проверки
+break Нет действующей сессии
+API --> UI : 403
+UI --> U : Предложить вход
+end
+API -> DB : Выбрать публикации по убыванию даты и id
+DB --> API : Результат
+API --> UI : 200 — массив публикаций
+UI --> U : Показать карточки или пустую ленту
+@enduml

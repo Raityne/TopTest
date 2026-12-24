@@ -1,0 +1,15 @@
+{
+  "name": "TopTest — E2E",
+  "output": "./allure-report",
+  "plugins": {
+    "awesome": {
+      "options": {
+        "reportName": "TopTest — E2E",
+        "singleFile": true,
+        "reportLanguage": "en",
+        "open": false,
+        "publish": false
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "toptest-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "report": "allure generate ./allure-results"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "allure-playwright": "^3.0.0",
+    "allure": "^3.0.0"
+  }
+}
